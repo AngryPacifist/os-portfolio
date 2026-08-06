@@ -1,0 +1,586 @@
+@import "tailwindcss";
+
+/* ========================================
+   OUTIS OS — BONE & INK
+   Day: ink on bone. Night: bone on ink.
+   ======================================== */
+
+:root {
+  --bg: #E3DFD2;
+  --chrome: #FAF7EF;
+  --panel: #F0ECE1;
+  --ink: #14213D;
+  --dim: #5D6785;
+  --faint: #948D7C;
+  --line: rgba(20, 33, 61, 0.18);
+  --accent: #C1272D;
+  --body-ink: #3A4258;
+  --menubar: rgba(250, 247, 239, 0.92);
+  --dock-fade: rgba(20, 33, 61, 0.10);
+  --up: #1D6A4E;
+
+  --lg-bg: #F5F1E6;
+  --lg-ink: #14213D;
+  --lg-dim: #5B6478;
+  --lg-rule: #14213D;
+  --lg-row: #CBC7B4;
+  --lg-stamp: #C1272D;
+  --lg-up: #1D6A4E;
+  --lg-hover: #ECE7D8;
+
+  --mono: var(--font-mono), 'Cascadia Code', Consolas, monospace;
+  --sans: var(--font-inter), system-ui, sans-serif;
+  --serif: Georgia, 'Iowan Old Style', serif;
+}
+
+[data-theme="night"] {
+  --bg: #0D1322;
+  --chrome: #131A2C;
+  --panel: #182036;
+  --ink: #E8E4D6;
+  --dim: #9A97A5;
+  --faint: #5D5F6E;
+  --line: rgba(232, 228, 214, 0.13);
+  --accent: #E4574D;
+  --body-ink: #C6C2B4;
+  --menubar: rgba(9, 13, 22, 0.92);
+  --dock-fade: rgba(4, 7, 14, 0.55);
+  --up: #58B990;
+
+  --lg-bg: #121A2E;
+  --lg-ink: #E8E4D6;
+  --lg-dim: #8E92A6;
+  --lg-rule: #E8E4D6;
+  --lg-row: #2A3350;
+  --lg-stamp: #E4574D;
+  --lg-up: #58B990;
+  --lg-hover: #1A2340;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="day"]) {
+    --bg: #131417;
+    --chrome: #1A1B20;
+    --panel: #202128;
+    --ink: #ECEDEF;
+    --dim: #8F93A0;
+    --faint: #5F6370;
+    --line: rgba(236, 237, 239, 0.10);
+    --accent: #8B5CF6;
+    --body-ink: #C7C9CF;
+    --menubar: rgba(15, 16, 19, 0.94);
+    --dock-fade: rgba(8, 9, 11, 0.6);
+    --up: #58B990;
+
+    --lg-bg: #17181D;
+    --lg-ink: #ECEDEF;
+    --lg-dim: #8F93A0;
+    --lg-rule: #ECEDEF;
+    --lg-row: #2A2B33;
+    --lg-stamp: #8B5CF6;
+    --lg-up: #58B990;
+    --lg-hover: #1F2027;
+  }
+}
+
+/* Base */
+html,
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+  height: 100%;
+}
+
+body {
+  font-family: var(--mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--ink);
+  color: var(--bg);
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--faint); }
+
+button { font-family: inherit; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Paper grain via an inline feTurbulence SVG (no image asset) */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- window chrome ---------- */
+.os-window {
+  position: absolute;
+  background: var(--chrome);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(10, 16, 34, 0.22);
+  overflow: hidden;
+  min-width: 300px;
+}
+
+.os-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  padding: 9px 12px;
+  cursor: grab;
+  font-size: 12px;
+  color: var(--dim);
+  user-select: none;
+  touch-action: none;
+}
+.os-titlebar:active { cursor: grabbing; }
+
+.os-close {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--faint);
+  opacity: 0.55;
+  flex: none;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+}
+.os-close:hover, .os-close:focus-visible { background: var(--accent); opacity: 1; outline: none; }
+
+.os-body {
+  padding: 18px 20px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--body-ink);
+  max-height: min(66vh, 560px);
+  overflow: auto;
+}
+
+/* ---------- ledger ---------- */
+.lg-body { background: var(--lg-bg); color: var(--lg-ink); padding: 24px 26px; }
+.lg-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.lg-table th {
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; text-align: left;
+  color: var(--lg-dim); border-bottom: 1.5px solid var(--lg-rule); padding: 6px 4px;
+}
+.lg-table td { border-bottom: 1px solid var(--lg-row); padding: 9px 4px; font-size: 12.5px; color: var(--lg-ink); }
+.lg-table tr.lg-row { cursor: pointer; }
+.lg-table tr.lg-row:hover td { background: var(--lg-hover); }
+.lg-table td:first-child { color: var(--lg-dim); font-size: 11px; white-space: nowrap; }
+.lg-table td:last-child, .lg-table th:last-child { text-align: right; white-space: nowrap; }
+.lg-up { color: var(--lg-up); font-weight: 700; }
+.lg-live { color: var(--lg-stamp); font-weight: 700; }
+.lg-detail td {
+  background: var(--lg-hover);
+  font-size: 12px;
+  color: var(--lg-ink);
+  padding: 12px 14px;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+.lg-detail ul { margin: 6px 0 8px 16px; }
+.lg-detail li { margin-bottom: 4px; }
+.lg-stamp {
+  position: absolute; right: 0; bottom: 16px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+  color: var(--lg-stamp); border: 2px solid var(--lg-stamp); border-radius: 5px;
+  padding: 4px 9px; transform: rotate(-7deg);
+}
+
+/* Mobile ledger: stacked masthead, static stamp, rows instead of columns */
+@media (max-width: 767px) {
+  .lg-body { padding: 18px 16px; }
+  .lg-over { flex-direction: column; gap: 2px; }
+  .lg-stamp {
+    position: static;
+    display: inline-block;
+    margin-top: 10px;
+    transform: rotate(-4deg);
+  }
+  .lg-table thead { display: none; }
+  .lg-table, .lg-table tbody { display: block; width: 100%; }
+  .lg-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 10px;
+    border-bottom: 1px solid var(--lg-row);
+    padding: 10px 0;
+  }
+  .lg-table td { display: block; border: none; padding: 0; }
+  .lg-table td:first-child { order: 1; font-size: 10.5px; }
+  .lg-table td:last-child { order: 2; text-align: right; }
+  .lg-table tr.lg-row td:nth-child(2) { order: 3; grid-column: 1 / -1; font-size: 13px; }
+  .lg-table tr.lg-detail { padding: 0 0 10px; }
+  .lg-table tr.lg-detail td { grid-column: 1 / -1; padding: 10px 12px; }
+}
+
+/* ---------- dock ---------- */
+.dock-btn {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: var(--chrome);
+  border: 1px solid var(--line);
+  color: var(--dim);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.18s, color 0.18s;
+}
+.dock-btn:hover, .dock-btn:focus-visible {
+  transform: translateY(-8px) scale(1.1);
+  border-color: var(--accent);
+  color: var(--accent);
+  outline: none;
+}
+.dock-btn.bounce { animation: dock-bounce 0.5s cubic-bezier(0.28, 0.84, 0.42, 1); }
+@keyframes dock-bounce {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-18px) scale(1.08); }
+  55% { transform: translateY(0); }
+  72% { transform: translateY(-8px); }
+}
+.dock-btn.open::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.dock-btn svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- walkman ---------- */
+/* The one persistent home of the YT iframe. Never unmounted, never moved in
+   the DOM (that reloads the iframe and kills playback) — only repositioned. */
+.wm-shell {
+  position: fixed;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0A0D16;
+}
+.wm-shell.mini {
+  left: auto;
+  top: auto;
+  right: 18px;
+  bottom: 86px;
+  width: 104px;
+  height: 104px;
+  z-index: 60;
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 36px rgba(10, 16, 34, 0.32);
+  cursor: pointer;
+  animation: wm-mini-in 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.wm-shell.hidden { visibility: hidden; width: 0; height: 0; }
+@keyframes wm-mini-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes wm-spin { to { transform: rotate(360deg); } }
+/* Mobile mini: a small spinning record in the corner instead of a square,
+   so it stays clear of the text. Spins only while actually playing. */
+@media (max-width: 767px) {
+  .wm-shell.mini {
+    right: 14px;
+    bottom: 118px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    animation: wm-spin 9s linear infinite;
+    animation-play-state: paused;
+  }
+  .wm-shell.mini[data-status="playing"] { animation-play-state: running; }
+  .wm-shell.mini::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #0A0D16;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+  }
+}
+.wm-host { position: absolute; inset: 0; }
+.wm-host > div, .wm-host iframe { width: 100%; height: 100%; }
+.wm-shield { position: absolute; inset: 0; }
+
+/* Fixed-footprint window body: the frame never grows with the playlist.
+   The art square shrinks on short viewports; the queue takes what's left
+   and scrolls internally. */
+.wm-body {
+  --wm-h: min(72vh, 640px);
+  height: var(--wm-h);
+  max-height: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.wm-art {
+  position: relative;
+  flex: none;
+  width: min(100%, calc(var(--wm-h, 100dvh) - 310px));
+  margin: 0 auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #0A0D16;
+}
+/* Own cover-art layer above the iframe: every resting state (cued, paused,
+   between tracks) shows clean art with none of YouTube's text chrome. Fades
+   out once playback actually runs. Center-crop works for both 16:9 and
+   letterboxed 4:3 thumbnail sources. */
+.wm-poster {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.45s;
+  background: #0A0D16;
+}
+.wm-poster.off { opacity: 0; }
+.wm-poster img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 177.78%;
+  /* Tailwind preflight clamps img to max-width 100%, which would turn this
+     center-crop into a letterboxed fit. */
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
+.wm-progress {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  cursor: pointer;
+}
+.wm-progress > span {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.wm-btn {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  padding: 5px 11px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.wm-btn:hover, .wm-btn:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.wm-btn.primary { border-color: var(--accent); color: var(--accent); }
+.wm-vol { accent-color: var(--accent); width: 78px; height: 4px; cursor: pointer; }
+.wm-queue {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 96px;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 7px;
+}
+.wm-qrow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  background: none;
+  text-align: left;
+  padding: 4px 2px;
+  font-size: 11.5px;
+  color: var(--dim);
+  cursor: pointer;
+}
+.wm-qrow:hover { color: var(--ink); }
+.wm-qrow.now { color: var(--accent); }
+
+/* menu bar ticker */
+.wm-ticker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--dim);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.wm-ticker:hover { color: var(--accent); }
+.wm-tickerclip {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 200px;
+}
+.wm-tickertext { display: inline-flex; }
+.wm-tickertext.scroll { animation: wm-marquee 14s linear infinite; }
+.wm-copy { flex: none; padding-right: 28px; }
+@keyframes wm-marquee { to { transform: translateX(-50%); } }
+
+/* Guestbook window: fixed-height flex body so the wall scrolls internally
+   and the sign form stays in view without scrolling the window itself. */
+.gb-body {
+  height: min(74vh, 680px);
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---------- terminal ---------- */
+.term-body {
+  height: min(62vh, 500px);
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0C0B09;
+  padding: 14px 16px;
+  font-size: 12.5px;
+}
+
+/* ---------- stamps ---------- */
+.stamp-received {
+  position: absolute;
+  right: 10px;
+  top: -6px;
+  z-index: 5;
+  transform: rotate(-9deg);
+  border: 2.5px solid var(--accent);
+  border-radius: 6px;
+  padding: 4px 12px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-align: center;
+  pointer-events: none;
+  animation: stamp-in 0.32s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.stamp-received small {
+  display: block;
+  border-top: 1px solid var(--accent);
+  margin-top: 2px;
+  padding-top: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+@keyframes stamp-in {
+  0% { opacity: 0; transform: rotate(-9deg) scale(1.9); }
+  60% { opacity: 1; transform: rotate(-9deg) scale(0.94); }
+  100% { opacity: 1; transform: rotate(-9deg) scale(1); }
+}
+
+.stamp-visitor {
+  display: inline-block;
+  transform: rotate(-3deg);
+  border: 2px solid var(--accent);
+  border-radius: 5px;
+  padding: 2px 9px;
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+/* ---------- found.log ---------- */
+.found-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  z-index: 80;
+  background: var(--chrome);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 10px 30px rgba(10, 16, 34, 0.25);
+  animation: found-in 3.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+@keyframes found-in {
+  0% { opacity: 0; transform: translate(-50%, 10px); }
+  8% { opacity: 1; transform: translate(-50%, 0); }
+  86% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------- desk cats ---------- */
+.cat-root {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  will-change: transform;
+}
+.cat-root canvas { display: block; }
+.cat-heart {
+  position: absolute;
+  z-index: 70;
+  font-size: 13px;
+  color: var(--accent);
+  pointer-events: none;
+  animation: cat-heart 0.9s ease-out forwards;
+}
+@keyframes cat-heart {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-22px); }
+}
+
+/* ---------- boot ---------- */
+.boot-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 1em;
+  background: #D9A441;
+  vertical-align: text-bottom;
+  animation: boot-blink 1s steps(1) infinite;
+}
+@keyframes boot-blink { 50% { opacity: 0; } }
